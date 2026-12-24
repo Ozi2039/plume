@@ -42,12 +42,17 @@ jobs:
       - name: Publier l'APK dans docs/
         run: |
           cp plume-android.apk docs/plume.apk
-          if git ls-files --error-unmatch docs/plume.apk >/dev/null 2>&1 && git diff --quiet -- docs/plume.apk; then
-            echo "APK inchangé"
+          BADGING=$("$ANDROID_SDK_ROOT/build-tools/34.0.0/aapt2" dump badging docs/plume.apk | head -1)
+          CODE=$(printf '%s' "$BADGING" | sed -E "s/.*versionCode='([0-9]+)'.*/\1/")
+          NAME=$(printf '%s' "$BADGING" | sed -E "s/.*versionName='([^']+)'.*/\1/")
+          printf '{"versionCode":%s,"versionName":"%s"}\n' "$CODE" "$NAME" > docs/version.json
+          echo "version.json : $(cat docs/version.json)"
+          if git ls-files --error-unmatch docs/plume.apk docs/version.json >/dev/null 2>&1 && git diff --quiet -- docs/plume.apk docs/version.json; then
+            echo "APK et version inchangés"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/plume.apk
+          git add docs/plume.apk docs/version.json
           git commit -m "Update Android APK"
           git push

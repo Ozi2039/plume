@@ -41,15 +41,16 @@ done < <(find "$ROOT/res" -name '*.xml' | sort)
   -A "$ROOT/assets" \
   --min-sdk-version 26 \
   --target-sdk-version 34 \
-  --version-code 2 \
-  --version-name 1.1 \
+  --version-code 3 \
+  --version-name 1.2 \
   "$OUT"/res/flat/*.flat
 
 # 2. Code Java puis DEX
 javac -source 8 -target 8 -Xlint:-options \
   -classpath "$ANDROID_JAR" \
   -d "$OUT/classes" \
-  "$ROOT/java/com/plume/french/MainActivity.java"
+  "$ROOT/java/com/plume/french/MainActivity.java" \
+  "$ROOT/java/com/plume/french/InstallReceiver.java"
 
 "$BT/d8" --lib "$ANDROID_JAR" --min-api 26 --output "$OUT/dex" \
   "$OUT"/classes/com/plume/french/*.class
