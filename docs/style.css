@@ -10,6 +10,7 @@
   --vert: #3c7a58;
   --vert-clair: #e3f1e8;
   --ombre: 0 18px 40px -24px rgba(58, 42, 26, 0.35);
+  --rayon: 18px;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 }
@@ -429,7 +430,7 @@ body {
 .erreur-numero {
   flex: none;
   width: 26px;
- height: 26px;
+  height: 26px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -457,7 +458,7 @@ body {
 
 .badge.type-grammaire {
   background: #e1eff5;
-  color: #2f6f8;
+  color: #2f6f8f;
 }
 
 .badge.type-conjugaison {
@@ -518,4 +519,264 @@ body {
 }
 
 .probleme strong,
-Yç.¶«
+.regle strong {
+  font-weight: 600;
+  color: var(--encre);
+}
+
+.regle {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #f7f2e8;
+  color: var(--encre-douce);
+  font-size: 0.88rem;
+}
+
+.commentaire {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--accent-clair);
+  color: #6d3a22;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.commentaire strong {
+  font-weight: 600;
+}
+
+.rappel {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px dashed var(--trait);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--encre-douce);
+}
+
+.cache {
+  display: none !important;
+}
+
+footer {
+  padding: 0 24px 30px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: #8d8274;
+}
+
+/* ---------- ClÃ© API ---------- */
+
+.entete-outils {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 0 1 310px;
+  min-width: 260px;
+}
+
+.entete-outils .objectif {
+  flex: none;
+  min-width: 0;
+}
+
+.bouton-cle {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid var(--trait);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--encre-douce);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.bouton-cle:hover {
+  background: #f6efe3;
+  color: var(--encre);
+}
+
+.bouton-cle:focus-visible {
+  outline: 3px solid rgba(181, 83, 46, 0.35);
+  outline-offset: 2px;
+}
+
+.bouton-cle .point {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c9bfae;
+}
+
+.bouton-cle.possede {
+  border-color: #b9d9c4;
+  background: #f3f9f5;
+  color: var(--vert);
+}
+
+.bouton-cle.possede .point {
+  background: var(--vert);
+}
+
+.zone-cle {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px 22px;
+}
+
+.panneau-cle {
+  animation: apparait 0.25s ease both;
+}
+
+.panneau-cle .carte-entete h2 {
+  font-size: 1.28rem;
+}
+
+.fermer {
+  padding: 4px 10px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--encre-douce);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fermer:hover {
+  background: #f2ebde;
+  color: var(--encre);
+}
+
+.cle-texte {
+  margin: 2px 0 16px;
+  max-width: 72ch;
+  color: var(--encre-douce);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.cle-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.cle-form input {
+  flex: 1 1 300px;
+  min-width: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--trait);
+  border-radius: 12px;
+  background: #fffefb;
+  color: var(--encre);
+  font-family: inherit;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cle-form input::placeholder {
+  color: #a79b8a;
+}
+
+.cle-form input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-clair);
+}
+
+.cle-message {
+  min-height: 1.2em;
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.cle-message.ok {
+  color: var(--vert);
+  font-weight: 600;
+}
+
+.cle-message.erreur {
+  color: var(--accent-fonce);
+  font-weight: 600;
+}
+
+.cle-aide {
+  margin: 12px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--encre-douce);
+}
+
+.cle-aide a {
+  color: var(--accent-fonce);
+  font-weight: 600;
+}
+
+/* ---------- Petits Ã©crans ---------- */
+
+@media (max-width: 900px) {
+  .entete {
+    padding: 26px 18px 20px;
+  }
+
+  .plateau {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 18px 28px;
+    gap: 18px;
+  }
+
+  .objectif {
+    flex: 1 1 100%;
+  }
+
+  .entete-outils {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .bouton-cle {
+    align-self: flex-start;
+  }
+
+  .zone-cle {
+    padding: 0 18px 18px;
+  }
+
+  .carte {
+    padding: 18px 16px 16px;
+  }
+
+  #texte {
+    min-height: 260px;
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .actions-boutons {
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
