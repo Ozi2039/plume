@@ -8,6 +8,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
+import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.webkit.WebResourceRequest;
@@ -23,8 +24,10 @@ import java.io.InputStream;
 /**
  * Plume : enveloppe WebView autour du site statique embarque dans assets/www.
  *
- * Le clavier est configure sans prediction ni correction automatique
- * (TYPE_TEXT_FLAG_NO_SUGGESTIONS, sans AUTO_CORRECT), et la page HTML ajoute
+ * Le clavier est configure sans prediction ni correction automatique.
+ * Le champ utilise le type "mot de passe visible" (TYPE_TEXT_VARIATION_VISIBLE_PASSWORD) :
+ * la plupart des claviers (Gboard, Samsung, SwiftKey) masquent alors la barre de
+ * suggestions et desactivent l'autocorrection. La page HTML ajoute aussi
  * autocorrect="off", spellcheck="false", autocomplete="off".
  */
 public class MainActivity extends Activity {
@@ -43,9 +46,15 @@ public class MainActivity extends Activity {
         public InputConnection onCreateInputConnection(EditorInfo outAttrs) {
             InputConnection ic = super.onCreateInputConnection(outAttrs);
             if (outAttrs != null) {
-                outAttrs.inputType &= ~(InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
-                        | InputType.TYPE_TEXT_FLAG_AUTO_COMPLETE);
-                outAttrs.inputType |= InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
+                // Garde le retour a la ligne (zone de texte) et la majuscule en debut de phrase.
+                int drapeaux = outAttrs.inputType & (InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                        | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+                // Type "mot de passe visible" : pas de masquage, mais les claviers
+                // cachent la barre de suggestions et coupent l'autocorrection.
+                outAttrs.inputType = InputType.TYPE_CLASS_TEXT
+                        | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                        | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+                        | drapeaux;
                 outAttrs.imeOptions |= EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING;
             }
             return ic;
@@ -59,6 +68,8 @@ public class MainActivity extends Activity {
 
         webView = new SansSuggestionWebView(this);
         webView.setBackgroundColor(Color.rgb(244, 238, 226));
+        // Empeche le service de remplissage automatique d'Android de proposer des mots.
+        webView.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
 
         WebSettings reglages = webView.getSettings();
         reglages.setJavaScriptEnabled(true);

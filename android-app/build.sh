@@ -2,7 +2,7 @@
 # Construit plume-android.apk sans Gradle, avec les outils Android SDK.
 #
 # Prerequis :
-#   JAVA_HOME         JDK 17
+#   JAVA_HOME      JDK 17
 #   ANDROID_SDK_ROOT  dossier SDK avec platforms/android-34 et build-tools/34.0.0
 #
 # Usage : bash android-app/build.sh
@@ -41,8 +41,8 @@ done < <(find "$ROOT/res" -name '*.xml' | sort)
   -A "$ROOT/assets" \
   --min-sdk-version 26 \
   --target-sdk-version 34 \
-  --version-code 1 \
-  --version-name 1.0 \
+  --version-code 2 \
+  --version-name 1.1 \
   "$OUT"/res/flat/*.flat
 
 # 2. Code Java puis DEX
