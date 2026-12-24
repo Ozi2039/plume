@@ -11,7 +11,16 @@ A small static website to write in French, spot your mistakes, and fix them your
 
 The OpenRouter API key is stored only in your browser (local storage on your device). It is sent only to OpenRouter when you click "Repérer mes erreurs". Use the "Clé API" button to add, replace, or delete it. Create a key at https://openrouter.ai/settings/keys.
 
-## Local preview
+## Android app
+
+An Android app wraps the same site in a WebView. It disables keyboard suggestions and autocorrect, and keeps the key on the phone.
+
+- Download: https://ozi2039.github.io/plume/plume.apk
+- Sources: `android-app/`
+- Build: GitHub Actions workflow `.github/workflows/android.yml` runs `bash android-app/build.sh` and publishes `docs/plume.apk`.
+- Local build: `JAVA_HOME=<jdk17> ANDROID_SDK_ROOT=<sdk with platforms/android-34 and build-tools/34.0.0> bash android-app/build.sh`
+
+## Local web preview
 
 ```sh
 python server.py
