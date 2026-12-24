@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plume — Correcteur de français</title>
+  <meta name="description" content="Écrivez en français, repérez vos erreurs et corrigez-les vous-même.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23b5532e'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-style='italic' font-size='40' text-anchor='middle' fill='%23fff8f0'%3EP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="entete">
+    <div class="marque">
+      <div class="logo" aria-hidden="true">P</div>
+      <div>
+        <h1>Plume</h1>
+        <p class="sous-titre">Écrivez en français, repérez vos erreurs, corrigez-les vous-même.</p>
+      </div>
+    </div>
+
+    <div class="entete-outils">
+      <section id="objectif" class="objectif" aria-label="Objectif quotidien">
+        <div class="objectif-texte">
+          <span class="objectif-titre">Objectif du jour</span>
+          <span id="objectif-compteur" class="objectif-compteur">0 / 100 mots</span>
+        </div>
+        <div class="barre" role="progressbar" aria-label="Progression de l'objectif quotidien" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="barre-remplissage" class="barre-remplissage"></div>
+        </div>
+        <p id="objectif-message" class="objectif-message">Écrivez 100 mots aujourd'hui.</p>
+      </section>
+      <button id="bouton-cle" class="bouton-cle" type="button" aria-controls="panneau-cle">
+        <span class="point" aria-hidden="true"></span>
+        <span id="bouton-cle-texte">Clé API</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="zone-cle">
+    <section id="panneau-cle" class="carte panneau-cle cache" aria-labelledby="titre-cle">
+      <div class="carte-entete">
+        <h2 id="titre-cle">Votre clé API OpenRouter</h2>
+        <button id="fermer-cle" class="fermer" type="button">Fermer</button>
+      </div>
+      <p class="cle-texte">Votre clé reste dans ce navigateur, sur cet appareil. Elle n'est envoyée qu'à OpenRouter, au moment de vérifier un texte. N'enregistrez pas votre clé sur un appareil que vous partagez.</p>
+      <form id="form-cle" class="cle-form" autocomplete="off">
+        <input id="champ-cle" type="password" placeholder="sk-or-v1-…" aria-label="Clé API OpenRouter" spellcheck="false" autocomplete="off">
+        <button class="bouton" type="submit">Enregistrer la clé</button>
+        <button id="supprimer-cle" class="bouton secondaire cache" type="button">Supprimer la clé</button>
+      </form>
+      <p id="cle-message" class="cle-message" role="status"></p>
+      <p class="cle-aide">Pas encore de clé ? <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">Créez-en une sur OpenRouter</a>. Elle est gratuite à créer ; l'utilisation du modèle est payée avec vos crédits OpenRouter.</p>
+    </section>
+  </div>
+
+  <main class="plateau">
+    <section class="carte editeur" aria-labelledby="titre-texte">
+      <div class="carte-entete">
+        <h2 id="titre-texte">Votre texte</h2>
+        <span id="compteur-mots" class="puce">0 mot</span>
+      </div>
+      <textarea id="texte" placeholder="Écrivez ou collez votre texte en français…" spellcheck="false" autocomplete="off" lang="fr" aria-label="Texte en français"></textarea>
+      <div class="actions">
+        <span class="astuce">Ctrl + Entrée pour vérifier</span>
+        <div class="actions-boutons">
+          <button id="effacer" class="bouton secondaire" type="button">Effacer</button>
+          <button id="verifier" class="bouton" type="button">Repérer mes erreurs</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="carte resultats" aria-labelledby="titre-resultats">
+      <div class="carte-entete">
+        <h2 id="titre-resultats">Erreurs repérées</h2>
+        <span id="compteur-erreurs" class="puce cache"></span>
+      </div>
+      <div id="zone-resultats" aria-live="polite">
+        <div class="etat vide">
+          <div class="rond-vide" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24 height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 20l4.5-1L20 7.5 16.5 4 5 15.5 4 20z"/>
+              <path d="M14 6.5l3.5 3.5"/>
+            </svg>
+          </div>
+          <p class="titre-etat">Vos erreurs apparaîtront ici.</p>
+          <p class="texte-etat">Vérifiez votre texte pour voir la liste des erreurs. Les corrections restent à votre charge.</p>
+        </div>
+      </div>
+      <p class="rappel">Les corrections ne sont pas affichées. Réécrivez votre texte, puis vérifiez-le à nouveau.</p>
+    </section>
+  </main>
+
+  <footer>Propulsé par DeepSeek V4.1 Flash 1214 via OpenRouter. Votre clé reste sur votre appareil.</footer>
+  <script src="app.js"></script>
+</body>
+</html>
