@@ -7,18 +7,6 @@
   <meta name="description" content="Écrivez en français, repérez vos erreurs et corrigez-les vous-même.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23b5532e'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-style='italic' font-size='40' text-anchor='middle' fill='%23fff8f0'%3EP%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
-  <style>
-    #valider:disabled { opacity: 0.5; cursor: not-allowed; }
-    .resume-validation { margin-bottom: 12px; padding: 14px 16px; border: 1px solid var(--trait); border-radius: 12px; background: #f7f2e8; }
-    .resume-score { margin: 0; font-family: var(--serif); font-size: 1.2rem; font-weight: 600; color: var(--encre); }
-    .resume-verdict { margin: 6px 0 0; font-size: 0.9rem; line-height: 1.5; color: var(--encre-douce); }
-    .erreur.statut-corrigee { border-left-color: var(--vert); }
-    .erreur.statut-mal_corrigee { border-left-color: #c08a1e; }
-    .badge.statut-badge-corrigee { background: var(--vert-clair); color: #2f6b4c; }
-    .badge.statut-badge-non_corrigee { background: var(--accent-clair); color: #a1461f; }
-    .badge.statut-badge-mal_corrigee { background: #fbf1d9; color: #8f6716; }
-    .titre-section { margin: 16px 0 8px; font-family: var(--serif); font-size: 1.02rem; font-weight: 600; color: var(--encre); }
-  </style>
 </head>
 <body>
   <header class="entete">
@@ -76,7 +64,6 @@
         <span class="astuce">Ctrl + Entrée pour vérifier</span>
         <div class="actions-boutons">
           <button id="effacer" class="bouton secondaire" type="button">Effacer</button>
-          <button id="valider" class="bouton secondaire" type="button" disabled>Valider mes corrections</button>
           <button id="verifier" class="bouton" type="button">Repérer mes erreurs</button>
         </div>
       </div>
@@ -96,10 +83,10 @@
             </svg>
           </div>
           <p class="titre-etat">Vos erreurs apparaîtront ici.</p>
-          <p class="texte-etat">Repérez les erreurs, corrigez votre texte, puis validez vos corrections.</p>
+          <p class="texte-etat">Repérez les erreurs, corrigez votre texte, puis vérifiez-le à nouveau.</p>
         </div>
       </div>
-      <p class="rappel">Les corrections ne sont pas affichées. Corrigez votre texte, puis cliquez sur « Valider mes corrections ».</p>
+      <p class="rappel">Les corrections ne sont pas affichées. Réécrivez votre texte, puis cliquez sur « Repérer mes erreurs » pour vérifier vos corrections.</p>
     </section>
   </main>
 
