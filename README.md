@@ -5,11 +5,12 @@ A small static website to write in French, spot your mistakes, and fix them your
 - You type or paste a French text.
 - The site sends it to OpenRouter model `deepseek/deepseek-v4.1-flash-1214`.
 - It lists each mistake with its type, the exact extract, what is wrong, and the grammar rule. It never shows the corrected text, so you have to correct it yourself.
+- You edit your text, then click "Valider mes corrections". The model checks each original error and marks it as corrected, not corrected, or badly corrected, with a short explanation and a score. It also lists new mistakes in your corrected text.
 - A daily target of 100 words is tracked in your browser.
 
 ## API key
 
-The OpenRouter API key is stored only in your browser (local storage on your device). It is sent only to OpenRouter when you click "Repérer mes erreurs". Use the "Clé API" button to add, replace, or delete it. Create a key at https://openrouter.ai/settings/keys.
+The OpenRouter API key is stored only in your browser (local storage on your device). It is sent only to OpenRouter when you click "Repérer mes erreurs" or "Valider mes corrections". Use the "Clé API" button to add, replace, or delete it. Create a key at https://openrouter.ai/settings/keys.
 
 ## Android app
 

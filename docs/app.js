@@ -15,6 +15,11 @@
     syntaxe: "Syntaxe",
     vocabulaire: "Vocabulaire",
   };
+  const STATUTS = {
+    corrigee: "Corrigée",
+    non_corrigee: "Pas corrigée",
+    mal_corrigee: "Mal corrigée",
+  };
 
   const PROMPT_SYSTEME = [
     "Tu es un correcteur professionnel de français. Analyse le texte d'un apprenant et repère ses erreurs.",
@@ -42,9 +47,45 @@
     '- "extrait" doit être copié exactement du texte original.',
   ].join("\n");
 
+  const PROMPT_VALIDATION = [
+    "Tu es un correcteur professionnel de français. Un apprenant a reçu la liste de ses erreurs (sans les corrections), puis il a réécrit son texte pour les corriger.",
+    "Compare le TEXTE ORIGINAL, la liste des ERREURS REPÉRÉES et le TEXTE CORRIGÉ PAR L'APPRENANT.",
+    "",
+    "Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour, sans balises Markdown, selon ce format exact :",
+    "",
+    "{",
+    '  "resultats": [',
+    "    {",
+    '      "extrait": "<extrait exact repris de la liste des erreurs>",',
+    '      "statut": "<corrigee | non_corrigee | mal_corrigee>",',
+    '      "explication": "<feedback court en français>"',
+    "    }",
+    "  ],",
+    '  "nouvelles_erreurs": [',
+    "    {",
+    '      "extrait": "<portion exacte du texte corrigé contenant une nouvelle erreur>",',
+    '      "type": "<orthographe | grammaire | conjugaison | accord | ponctuation | syntaxe | vocabulaire>",',
+    '      "probleme": "<ce qui est incorrect, décrit sans écrire la forme correcte>",',
+    '      "regle": "<règle de français à appliquer, sans donner la réponse écrite>"',
+    "    }",
+    "  ],",
+    '  "verdict": "<une phrase de bilan encourageante>"',
+    "}",
+    "",
+    "Règles :",
+    "- Un résultat par erreur de la liste, dans le même ordre, avec le même extrait.",
+    '- "corrigee" : l\'erreur est entièrement et correctement corrigée dans le texte de l\'apprenant.',
+    '- "non_corrigee" : la portion fautive n\'a pas changé.',
+    '- "mal_corrigee" : la portion a changé mais reste incorrecte.',
+    "- Pour non_corrigee et mal_corrigee : explique ce qui ne va pas ou ce qui manque, sans écrire la forme correcte.",
+    "- Pour corrigee : dis en une phrase pourquoi la correction est juste.",
+    '- "nouvelles_erreurs" : erreurs présentes dans le texte corrigé qui n\'étaient pas dans la liste d\'origine. Si aucune, renvoie [].',
+  ].join("\n");
+
   const textarea = document.getElementById("texte");
   const compteurMots = document.getElementById("compteur-mots");
   const boutonVerifier = document.getElementById("verifier");
+  const boutonValider = document.getElementById("valider");
   const boutonEffacer = document.getElementById("effacer");
   const zoneResultats = document.getElementById("zone-resultats");
   const compteurErreurs = document.getElementById("compteur-erreurs");
@@ -64,6 +105,7 @@
   const boutonFermerCle = document.getElementById("fermer-cle");
 
   let verificationEnCours = false;
+  let cycle = null; // { texteOriginal, erreurs } du dernier repérage
 
   /* ---------- Outils ---------- */
 
@@ -94,6 +136,14 @@
       if (cle.includes(connu) || connu.includes(cle)) return connu;
     }
     return "autre";
+  }
+
+  function normaliserStatut(statut) {
+    const t = sansAccents(String(statut || ""));
+    if (t.includes("mal")) return "mal_corrigee";
+    if (t.includes("non") || t.includes("pas")) return "non_corrigee";
+    if (t.includes("corrig")) return "corrigee";
+    return "non_corrigee";
   }
 
   /* ---------- Clé API (stockée sur l'appareil) ---------- */
@@ -230,6 +280,11 @@
     compteurMots.textContent = `${n} mot${n > 1 ? "s" : ""}`;
   }
 
+  function majEtatValider() {
+    const possible = Boolean(cycle && cycle.erreurs.length > 0);
+    boutonValider.disabled = verificationEnCours || !possible;
+  }
+
   /* ---------- Affichages des résultats ---------- */
 
   function afficherVide() {
@@ -245,18 +300,18 @@
       el(
         "p",
         "texte-etat",
-        "Vérifiez votre texte pour voir la liste des erreurs. Les corrections restent à votre charge."
+        "Repérez les erreurs, corrigez votre texte, puis validez vos corrections."
       )
     );
     zoneResultats.append(etat);
   }
 
-  function afficherChargement() {
+  function afficherChargement(message) {
     zoneResultats.replaceChildren();
     const etat = el("div", "etat chargement");
     const roue = el("span", "roue");
     roue.setAttribute("aria-hidden", "true");
-    etat.append(roue, el("p", "texte-etat", "Lecture de votre texte…"));
+    etat.append(roue, el("p", "texte-etat", message || "Lecture de votre texte…"));
     zoneResultats.append(etat);
   }
 
@@ -269,6 +324,41 @@
       el("p", "texte-etat", message)
     );
     zoneResultats.append(etat);
+  }
+
+  function construireListeErreurs(erreurs) {
+    const liste = el("ol", "liste-erreurs");
+    erreurs.forEach((erreur, index) => {
+      const e = erreur && typeof erreur === "object" ? erreur : {};
+      const carte = el("li", "erreur");
+
+      const tete = el("div", "erreur-tete");
+      tete.append(el("span", "erreur-numero", String(index + 1)));
+      const cleType = typeNormalise(e.type);
+      const badge = el(
+        "span",
+        `badge type-${cleType}`,
+        cleType === "autre" ? "Erreur" : TYPES[cleType]
+      );
+      tete.append(badge);
+      carte.append(tete);
+
+      if (e.extrait) {
+        carte.append(el("blockquote", "extrait", String(e.extrait)));
+      }
+      if (e.probleme) {
+        const p = el("p", "probleme");
+        p.append(el("strong", "", "Le problème : "), document.createTextNode(String(e.probleme)));
+        carte.append(p);
+      }
+      if (e.regle) {
+        const p = el("p", "regle");
+        p.append(el("strong", "", "Règle à appliquer : "), document.createTextNode(String(e.regle)));
+        carte.append(p);
+      }
+      liste.append(carte);
+    });
+    return liste;
   }
 
   function afficherResultats(donnees) {
@@ -292,33 +382,71 @@
       );
       zoneResultats.append(etat);
     } else {
+      zoneResultats.append(construireListeErreurs(erreurs));
+      const aide = el(
+        "p",
+        "rappel",
+        "Corrigez votre texte dans la zone d'écriture, puis cliquez sur « Valider mes corrections » pour savoir si vos corrections sont justes."
+      );
+      zoneResultats.append(aide);
+    }
+
+    if (commentaire) {
+      const bloc = el("div", "commentaire");
+      bloc.append(el("strong", "", "Remarque : "), document.createTextNode(commentaire));
+      zoneResultats.append(bloc);
+    }
+  }
+
+  function afficherValidation(donnees) {
+    const resultats = Array.isArray(donnees.resultats) ? donnees.resultats : [];
+    const nouvelles = Array.isArray(donnees.nouvelles_erreurs) ? donnees.nouvelles_erreurs : [];
+    const verdict = typeof donnees.verdict === "string" ? donnees.verdict.trim() : "";
+    const total = Math.max(resultats.length, cycle ? cycle.erreurs.length : 0);
+    const bonnes = resultats.filter(
+      (r) => normaliserStatut(r && r.statut) === "corrigee"
+    ).length;
+
+    zoneResultats.replaceChildren();
+    compteurErreurs.classList.remove("cache");
+    compteurErreurs.textContent = `${bonnes} / ${total} corrigée${total > 1 ? "s" : ""}`;
+
+    const resume = el("div", "resume-validation");
+    resume.append(
+      el(
+        "p",
+        "resume-score",
+        total > 0
+          ? `${bonnes} / ${total} erreur${total > 1 ? "s" : ""} corrigée${total > 1 ? "s" : ""}`
+          : "Aucune erreur à corriger."
+      )
+    );
+    if (verdict) {
+      resume.append(el("p", "resume-verdict", verdict));
+    }
+    zoneResultats.append(resume);
+
+    if (resultats.length > 0) {
       const liste = el("ol", "liste-erreurs");
-      erreurs.forEach((erreur, index) => {
-        const e = erreur && typeof erreur === "object" ? erreur : {};
-        const carte = el("li", "erreur");
+      resultats.forEach((resultat, index) => {
+        const r = resultat && typeof resultat === "object" ? resultat : {};
+        const statut = normaliserStatut(r.statut);
+        const carte = el("li", `erreur statut-${statut}`);
 
         const tete = el("div", "erreur-tete");
         tete.append(el("span", "erreur-numero", String(index + 1)));
-        const cleType = typeNormalise(e.type);
-        const badge = el(
-          "span",
-          `badge type-${cleType}`,
-          cleType === "autre" ? "Erreur" : TYPES[cleType]
-        );
-        tete.append(badge);
+        tete.append(el("span", `badge statut-badge-${statut}`, STATUTS[statut]));
         carte.append(tete);
 
-        if (e.extrait) {
-          carte.append(el("blockquote", "extrait", String(e.extrait)));
+        if (r.extrait) {
+          carte.append(el("blockquote", "extrait", String(r.extrait)));
         }
-        if (e.probleme) {
+        if (r.explication) {
           const p = el("p", "probleme");
-          p.append(el("strong", "", "Le problème : "), document.createTextNode(String(e.probleme)));
-          carte.append(p);
-        }
-        if (e.regle) {
-          const p = el("p", "regle");
-          p.append(el("strong", "", "Règle à appliquer : "), document.createTextNode(String(e.regle)));
+          p.append(
+            el("strong", "", statut === "corrigee" ? "Pourquoi c'est juste : " : "Ce qui ne va pas : "),
+            document.createTextNode(String(r.explication))
+          );
           carte.append(p);
         }
         liste.append(carte);
@@ -326,10 +454,9 @@
       zoneResultats.append(liste);
     }
 
-    if (commentaire) {
-      const bloc = el("div", "commentaire");
-      bloc.append(el("strong", "", "Remarque : "), document.createTextNode(commentaire));
-      zoneResultats.append(bloc);
+    if (nouvelles.length > 0) {
+      zoneResultats.append(el("p", "titre-section", "Nouvelles erreurs dans votre texte corrigé"));
+      zoneResultats.append(construireListeErreurs(nouvelles));
     }
   }
 
@@ -360,7 +487,7 @@
     return resultat;
   }
 
-  async function demanderCorrection(texte, cle) {
+  async function appelerModele(messages, cle) {
     let reponse;
     try {
       reponse = await fetch(API_URL, {
@@ -375,10 +502,7 @@
           model: MODELE,
           temperature: 0,
           reasoning: { effort: "low" },
-          messages: [
-            { role: "system", content: PROMPT_SYSTEME },
-            { role: "user", content: texte },
-          ],
+          messages,
         }),
       });
     } catch (_) {
@@ -420,7 +544,40 @@
     return extraireJson(contenu);
   }
 
-  /* ---------- Vérification ---------- */
+  function demanderCorrection(texte, cle) {
+    return appelerModele(
+      [
+        { role: "system", content: PROMPT_SYSTEME },
+        { role: "user", content: texte },
+      ],
+      cle
+    );
+  }
+
+  function demanderValidation(etatCycle, texteCorrige, cle) {
+    const listeErreurs = etatCycle.erreurs
+      .map((e, i) => {
+        const erreur = e && typeof e === "object" ? e : {};
+        return `${i + 1}. [${erreur.type || "erreur"}] « ${erreur.extrait || ""} » — ${erreur.probleme || ""}`;
+      })
+      .join("\n");
+    const contenu =
+      "TEXTE ORIGINAL :\n" +
+      etatCycle.texteOriginal +
+      "\n\nERREURS REPÉRÉES DANS LE TEXTE ORIGINAL :\n" +
+      listeErreurs +
+      "\n\nTEXTE CORRIGÉ PAR L'APPRENANT :\n" +
+      texteCorrige;
+    return appelerModele(
+      [
+        { role: "system", content: PROMPT_VALIDATION },
+        { role: "user", content: contenu },
+      ],
+      cle
+    );
+  }
+
+  /* ---------- Vérification des erreurs ---------- */
 
   async function verifier() {
     if (verificationEnCours) return;
@@ -441,11 +598,13 @@
     verificationEnCours = true;
     boutonVerifier.disabled = true;
     boutonVerifier.textContent = "Analyse en cours…";
+    majEtatValider();
     compteurErreurs.classList.add("cache");
-    afficherChargement();
+    afficherChargement("Lecture de votre texte…");
 
     try {
       const resultat = await demanderCorrection(texte, cle);
+      cycle = { texteOriginal: texte, erreurs: Array.isArray(resultat.erreurs) ? resultat.erreurs : [] };
       afficherResultats(resultat);
       ajouterMots(texte);
     } catch (e) {
@@ -458,6 +617,51 @@
       verificationEnCours = false;
       boutonVerifier.disabled = false;
       boutonVerifier.textContent = "Repérer mes erreurs";
+      majEtatValider();
+    }
+  }
+
+  /* ---------- Validation des corrections ---------- */
+
+  async function valider() {
+    if (verificationEnCours) return;
+    if (!cycle || cycle.erreurs.length === 0) {
+      afficherErreur("Repérez d'abord les erreurs de votre texte, puis corrigez-les.");
+      return;
+    }
+    const texte = textarea.value.trim();
+    if (!texte) {
+      afficherErreur("Votre texte est vide. Réécrivez votre texte corrigé, puis validez.");
+      textarea.focus();
+      return;
+    }
+    const cle = chargerCle();
+    if (!cle) {
+      afficherErreur("Ajoutez votre clé API OpenRouter pour valider vos corrections.");
+      ouvrirPanneauCle();
+      return;
+    }
+
+    verificationEnCours = true;
+    boutonVerifier.disabled = true;
+    boutonValider.disabled = true;
+    boutonValider.textContent = "Vérification…";
+    afficherChargement("Vérification de vos corrections…");
+
+    try {
+      const resultat = await demanderValidation(cycle, texte, cle);
+      afficherValidation(resultat);
+    } catch (e) {
+      const message =
+        e instanceof Error && e.message
+          ? e.message
+          : "La validation a échoué. Réessayez.";
+      afficherErreur(message);
+    } finally {
+      verificationEnCours = false;
+      boutonVerifier.disabled = false;
+      boutonValider.textContent = "Valider mes corrections";
+      majEtatValider();
     }
   }
 
@@ -473,12 +677,15 @@
   });
 
   boutonVerifier.addEventListener("click", verifier);
+  boutonValider.addEventListener("click", valider);
 
   boutonEffacer.addEventListener("click", () => {
     textarea.value = "";
+    cycle = null;
     majCompteurDirect();
     compteurErreurs.classList.add("cache");
     afficherVide();
+    majEtatValider();
     textarea.focus();
   });
 
@@ -532,6 +739,7 @@
   majCompteurDirect();
   afficherObjectif();
   majBoutonCle();
+  majEtatValider();
   if (!chargerCle()) {
     ouvrirPanneauCle();
   }
