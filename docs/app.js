@@ -569,6 +569,20 @@
     afficherMessageCle("Clé supprimée de cet appareil.", "ok");
   });
 
+  /* ---------- Mise à jour (application Android) ---------- */
+
+  const boutonMaj = document.getElementById("maj");
+  if (boutonMaj && window.PlumeAndroid && typeof window.PlumeAndroid.verifierMiseAJour === "function") {
+    boutonMaj.classList.remove("cache");
+    boutonMaj.addEventListener("click", () => {
+      try {
+        window.PlumeAndroid.verifierMiseAJour();
+      } catch (_) {
+        /* rien à faire */
+      }
+    });
+  }
+
   /* ---------- Démarrage ---------- */
 
   majCompteurDirect();
