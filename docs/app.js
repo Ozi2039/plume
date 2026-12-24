@@ -106,6 +106,7 @@
 
   let verificationEnCours = false;
   let cycle = null; // { texteOriginal, erreurs } du dernier repérage
+  let dernierTexteCompte = null; // texte dont les mots ont déjà été ajoutés à l'objectif
 
   /* ---------- Outils ---------- */
 
@@ -243,7 +244,35 @@
     return `${(h >>> 0).toString(36)}-${texte.length}`;
   }
 
+  function motsNormalises(texte) {
+    const mots = String(texte).match(/[\p{L}\p{N}]+(?:[’'\-][\p{L}\p{N}]+)*/gu);
+    return mots ? mots.map((m) => sansAccents(m)) : [];
+  }
+
+  // Vrai si le texte est une version corrigée (ou retouchée) d'un texte déjà compté :
+  // la plupart des mots sont les mêmes.
+  function estCorrectionDe(texte, reference) {
+    const motsA = motsNormalises(texte);
+    const motsB = motsNormalises(reference);
+    if (motsA.length === 0 || motsB.length === 0) return false;
+    const restants = new Map();
+    for (const mot of motsB) restants.set(mot, (restants.get(mot) || 0) + 1);
+    let communs = 0;
+    for (const mot of motsA) {
+      const n = restants.get(mot) || 0;
+      if (n > 0) {
+        communs += 1;
+        restants.set(mot, n - 1);
+      }
+    }
+    return (2 * communs) / (motsA.length + motsB.length) >= 0.5;
+  }
+
   function ajouterMots(texte) {
+    // Corriger un texte déjà compté ne doit pas ajouter les mots une deuxième fois.
+    if (dernierTexteCompte !== null && estCorrectionDe(texte, dernierTexteCompte)) {
+      return;
+    }
     const etat = chargerObjectif();
     const empreinte = empreinteTexte(texte);
     if (!etat.textes.includes(empreinte)) {
@@ -252,6 +281,7 @@
       etat.mots += compterMots(texte);
       sauverObjectif(etat);
     }
+    dernierTexteCompte = texte;
     afficherObjectif();
   }
 
@@ -682,6 +712,7 @@
   boutonEffacer.addEventListener("click", () => {
     textarea.value = "";
     cycle = null;
+    dernierTexteCompte = null;
     majCompteurDirect();
     compteurErreurs.classList.add("cache");
     afficherVide();
